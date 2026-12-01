@@ -284,9 +284,13 @@
     });
 
     // Auto-resize: send height to parent iframe
+    var ALLOWED = /^https:\/\/(www\.)?digdeeptours\.com$|^https:\/\/[a-z0-9-]+\.squarespace\.com$/;
+    var parentOrigin = null;
+    try { parentOrigin = (location.ancestorOrigins && location.ancestorOrigins[0]) || new URL(document.referrer).origin; } catch (e) {}
+    var target = parentOrigin && ALLOWED.test(parentOrigin) ? parentOrigin : '*';
     function notifyHeight() {
         var h = document.body.scrollHeight + 32;
-        window.parent.postMessage({ ddt_height: h }, '*');
+        if (window !== window.parent) window.parent.postMessage({ ddt_height: h }, target);
     }
     notifyHeight();
     window.addEventListener('resize', notifyHeight);
